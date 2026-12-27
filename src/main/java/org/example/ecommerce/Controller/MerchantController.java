@@ -31,7 +31,7 @@ public class MerchantController {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<?> updeteMerchant (@PathVariable String id, @RequestBody @Valid Merchant merchant,Errors errors) {
+    public ResponseEntity<?> updateMerchant(@PathVariable String id, @RequestBody @Valid Merchant merchant, Errors errors) {
         if(errors.hasErrors()){
             return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
