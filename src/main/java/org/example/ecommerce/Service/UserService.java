@@ -1,7 +1,6 @@
 package org.example.ecommerce.Service;
 
 import org.example.ecommerce.Model.User;
-import org.example.ecommerce.Model.User;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -9,7 +8,7 @@ import java.util.ArrayList;
 @Service
 public class UserService {
 
-    ArrayList<User> users = new ArrayList<>();
+    private final ArrayList<User> users = new ArrayList<>();
 
     public ArrayList<User> getUsers() {
         return users;

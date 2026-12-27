@@ -8,7 +8,7 @@ import java.util.ArrayList;
 @Service
 public class CategoryService {
 
-    public ArrayList<Category> categories = new ArrayList<>();
+    private final ArrayList<Category> categories = new ArrayList<>();
 
     public ArrayList<Category> getCategories() {
         return categories;

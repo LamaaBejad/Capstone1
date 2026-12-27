@@ -8,7 +8,7 @@ import java.util.ArrayList;
 @Service
 public class ProductService {
 
-    ArrayList<Product> products = new ArrayList<>();
+   private final ArrayList<Product> products = new ArrayList<>();
 
     public ArrayList<Product> getProducts(){
         return products;

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 @Service
 public class MerchantService {
 
-    public ArrayList<Merchant> merchants = new ArrayList<>();
+    private final ArrayList<Merchant> merchants = new ArrayList<>();
 
 
     public ArrayList<Merchant> getMerchants() {

@@ -1,10 +1,9 @@
 package org.example.ecommerce.Controller;
 
-import org.example.ecommerce.ApiResponse.ApiResponse;
-import org.example.ecommerce.Model.MerchantStock;
-import org.example.ecommerce.Service.MerchantStockService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.ecommerce.ApiResponse.ApiResponse;
+import org.example.ecommerce.Model.MerchantStock;
 import org.example.ecommerce.Service.MerchantStockService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
