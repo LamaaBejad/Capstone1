@@ -2,7 +2,6 @@ package org.example.ecommerce.Service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.ecommerce.Model.MerchantStock;
-import org.example.ecommerce.Model.Product;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -85,21 +84,5 @@ public class MerchantStockService {
         }
         ms.setStock(ms.getStock() + amount);
         return 0;
-    }
-
-    public ArrayList<Product> getOutOfStockProducts() {
-        ArrayList<Product> result = new ArrayList<>();
-        for (Product product : productService.getProducts()) {
-            int totalStock = 0;
-            for (MerchantStock ms : merchantStocks) {
-                if (ms.getProductId().equalsIgnoreCase(product.getId())) {
-                    totalStock += ms.getStock();
-                }
-            }
-            if (totalStock == 0) {
-                result.add(product);
-            }
-        }
-        return result;
     }
 }

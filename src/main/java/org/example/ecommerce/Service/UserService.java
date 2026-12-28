@@ -169,7 +169,17 @@ public class UserService {
         return 0;
     }
 
-    public int studentBuy(String userId, String productId, String merchantId) {
+    public int getTotalStock(String productId) {
+        int total = 0;
+        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
+            if (ms.getProductId().equalsIgnoreCase(productId)) {
+                total += ms.getStock();
+            }
+        }
+        return total;
+    }
+
+    public int limitedBuy(String userId, String productId, String merchantId, Integer quantity) {
         User user = getUserById(userId);
         if (user == null) {
             return 1;
@@ -185,22 +195,22 @@ public class UserService {
         if (ms == null) {
             return 4;
         }
-        if (ms.getStock() <= 0) {
+        if (getTotalStock(productId) < 10 && quantity > 2) {
             return 5;
         }
-        if (!user.getEmail().toLowerCase().endsWith(".edu.sa")) {
+        if (ms.getStock() < quantity) {
             return 6;
         }
-        double price = product.getPrice() * 0.90;
-        if (user.getBalance() < price) {
+        double total = product.getPrice() * quantity;
+        if (user.getBalance() < total) {
             return 7;
         }
-        ms.setStock(ms.getStock() - 1);
-        user.setBalance(user.getBalance() - price);
+        ms.setStock(ms.getStock() - quantity);
+        user.setBalance(user.getBalance() - total);
         return 0;
     }
 
-    public int promoteUser(String adminId, String userId) {
+    public int checkTargetCustomers(String adminId, String productId) {
         User admin = getUserById(adminId);
         if (admin == null) {
             return 1;
@@ -208,14 +218,57 @@ public class UserService {
         if (!admin.getRole().equals("Admin")) {
             return 2;
         }
-        User user = getUserById(userId);
-        if (user == null) {
+        if (productService.getProductById(productId) == null) {
             return 3;
         }
-        if (user.getRole().equals("Admin")) {
-            return 4;
-        }
-        user.setRole("Admin");
         return 0;
+    }
+
+    public ArrayList<User> getTargetCustomers(String productId) {
+        Product product = productService.getProductById(productId);
+        ArrayList<User> result = new ArrayList<>();
+        for (User user : users) {
+            if (user.getRole().equals("Customer") && user.getBalance() >= product.getPrice()) {
+                result.add(user);
+            }
+        }
+        return result;
+    }
+
+    public int countMerchants(String productId) {
+        int count = 0;
+        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
+            if (ms.getProductId().equalsIgnoreCase(productId) && ms.getStock() > 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public int checkMostCompetitive(String adminId) {
+        User admin = getUserById(adminId);
+        if (admin == null) {
+            return 1;
+        }
+        if (!admin.getRole().equals("Admin")) {
+            return 2;
+        }
+        if (getMostCompetitiveProduct() == null) {
+            return 3;
+        }
+        return 0;
+    }
+
+    public Product getMostCompetitiveProduct() {
+        Product best = null;
+        int max = 0;
+        for (Product product : productService.getProducts()) {
+            int count = countMerchants(product.getId());
+            if (count > max) {
+                max = count;
+                best = product;
+            }
+        }
+        return best;
     }
 }

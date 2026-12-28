@@ -83,9 +83,4 @@ public class MerchantStockController {
         }
         return ResponseEntity.status(200).body(new ApiResponse("stock added"));
     }
-
-    @GetMapping("/out-of-stock")
-    public ResponseEntity<?> getOutOfStockProducts() {
-        return ResponseEntity.status(200).body(merchantStockService.getOutOfStockProducts());
-    }
 }
