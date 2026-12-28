@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-
 @RestController
 @RequestMapping("/api/v1/product")
 @RequiredArgsConstructor
@@ -60,15 +58,5 @@ public class ProductController {
             return ResponseEntity.status(200).body(new ApiResponse("product deleted"));
         }
         return ResponseEntity.status(400).body(new ApiResponse("product not found"));
-    }
-
-    // ===== Extra 5 =====
-    @GetMapping("/cheaper/{productId}")
-    public ResponseEntity<?> getCheaperAlternatives(@PathVariable String productId) {
-        ArrayList<Product> result = productService.getCheaperAlternatives(productId);
-        if (result == null) {
-            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
-        }
-        return ResponseEntity.status(200).body(result);
     }
 }

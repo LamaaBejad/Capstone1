@@ -33,5 +33,4 @@ public class User {
     @NotNull(message = "balance must not be empty")
     @Positive(message = "balance must be positive")
     private Double balance;
-
 }

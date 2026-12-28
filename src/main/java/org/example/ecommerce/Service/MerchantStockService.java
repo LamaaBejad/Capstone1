@@ -20,7 +20,6 @@ public class MerchantStockService {
         return merchantStocks;
     }
 
-    // 0 -> added | 1 -> product not found | 2 -> merchant not found | 3 -> id already exists
     public int addMerchantStock(MerchantStock merchantStock) {
         if (productService.getProductById(merchantStock.getProductId()) == null) {
             return 1;
@@ -37,7 +36,6 @@ public class MerchantStockService {
         return 0;
     }
 
-    // 0 -> updated | 1 -> stock not found | 2 -> product not found | 3 -> merchant not found
     public int updateMerchantStock(String id, MerchantStock merchantStock) {
         if (productService.getProductById(merchantStock.getProductId()) == null) {
             return 2;
@@ -64,7 +62,6 @@ public class MerchantStockService {
         return false;
     }
 
-    // used by addStock and by UserService (buy) | null -> this merchant does not sell this product
     public MerchantStock getStock(String productId, String merchantId) {
         for (MerchantStock ms : merchantStocks) {
             if (ms.getProductId().equalsIgnoreCase(productId)
@@ -75,8 +72,6 @@ public class MerchantStockService {
         return null;
     }
 
-    // ===== Endpoint 11: add more stock of a product to a merchant =====
-    // 0 -> added | 1 -> product not found | 2 -> merchant not found | 3 -> merchant does not sell this product
     public int addStock(String productId, String merchantId, Integer amount) {
         if (productService.getProductById(productId) == null) {
             return 1;
@@ -92,7 +87,6 @@ public class MerchantStockService {
         return 0;
     }
 
-    // ===== Bonus 2: products that no merchant has in stock (total stock is 0) =====
     public ArrayList<Product> getOutOfStockProducts() {
         ArrayList<Product> result = new ArrayList<>();
         for (Product product : productService.getProducts()) {

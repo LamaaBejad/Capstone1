@@ -66,7 +66,6 @@ public class MerchantStockController {
         return ResponseEntity.status(400).body(new ApiResponse("merchant stock not found"));
     }
 
-    // ===== Endpoint 11 =====
     @PutMapping("/add-stock/{productId}/{merchantId}/{amount}")
     public ResponseEntity<?> addStock(@PathVariable String productId, @PathVariable String merchantId, @PathVariable Integer amount) {
         if (amount <= 0) {
@@ -85,7 +84,6 @@ public class MerchantStockController {
         return ResponseEntity.status(200).body(new ApiResponse("stock added"));
     }
 
-    // ===== Bonus 2 =====
     @GetMapping("/out-of-stock")
     public ResponseEntity<?> getOutOfStockProducts() {
         return ResponseEntity.status(200).body(merchantStockService.getOutOfStockProducts());

@@ -14,7 +14,6 @@ public class MerchantService {
         return merchants;
     }
 
-    // false -> id already exists
     public boolean addMerchant(Merchant merchant) {
         if (getMerchantById(merchant.getId()) != null) {
             return false;
@@ -43,7 +42,6 @@ public class MerchantService {
         return false;
     }
 
-    // used by MerchantStockService and UserService to check that the merchant exists
     public Merchant getMerchantById(String id) {
         for (Merchant merchant : merchants) {
             if (merchant.getId().equalsIgnoreCase(id)) {
