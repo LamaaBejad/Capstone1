@@ -57,7 +57,6 @@ public class UserController {
         return ResponseEntity.status(400).body(new ApiResponse("user not found"));
     }
 
-    // ===== Endpoint 12 =====
     @PutMapping("/buy/{userId}/{productId}/{merchantId}")
     public ResponseEntity<?> buyProduct(@PathVariable String userId, @PathVariable String productId, @PathVariable String merchantId) {
         int result = userService.buyProduct(userId, productId, merchantId);
@@ -82,7 +81,6 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("product bought successfully"));
     }
 
-    // ===== Extra 1 =====
     @GetMapping("/affordable/{userId}")
     public ResponseEntity<?> getAffordableProducts(@PathVariable String userId) {
         ArrayList<Product> result = userService.getAffordableProducts(userId);
@@ -92,48 +90,6 @@ public class UserController {
         return ResponseEntity.status(200).body(result);
     }
 
-    // ===== Extra 2 =====
-    @PutMapping("/gift-balance/{fromUserId}/{toUserId}/{amount}")
-    public ResponseEntity<?> giftBalance(@PathVariable String fromUserId, @PathVariable String toUserId, @PathVariable Double amount) {
-        if (amount <= 0) {
-            return ResponseEntity.status(400).body(new ApiResponse("amount must be more than 0"));
-        }
-        int result = userService.giftBalance(fromUserId, toUserId, amount);
-        if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("sender not found"));
-        }
-        if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("receiver not found"));
-        }
-        if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("can not send balance to yourself"));
-        }
-        if (result == 4) {
-            return ResponseEntity.status(400).body(new ApiResponse("not enough balance"));
-        }
-        return ResponseEntity.status(200).body(new ApiResponse("balance sent"));
-    }
-
-    // ===== Extra 3 =====
-    @PutMapping("/promote/{adminId}/{userId}")
-    public ResponseEntity<?> promoteUser(@PathVariable String adminId, @PathVariable String userId) {
-        int result = userService.promoteUser(adminId, userId);
-        if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
-        }
-        if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("only admin can promote users"));
-        }
-        if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("user not found"));
-        }
-        if (result == 4) {
-            return ResponseEntity.status(400).body(new ApiResponse("user is already admin"));
-        }
-        return ResponseEntity.status(200).body(new ApiResponse("user promoted to admin"));
-    }
-
-    // ===== Extra 4 =====
     @PutMapping("/smart-pricing/{adminId}/{productId}")
     public ResponseEntity<?> smartPricing(@PathVariable String adminId, @PathVariable String productId) {
         int result = userService.smartPricing(adminId, productId);
@@ -158,7 +114,6 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("normal stock: price did not change"));
     }
 
-    // ===== Bonus 1 =====
     @PutMapping("/buy-quantity/{userId}/{productId}/{merchantId}/{quantity}")
     public ResponseEntity<?> buyQuantity(@PathVariable String userId, @PathVariable String productId,
                                          @PathVariable String merchantId, @PathVariable Integer quantity) {
@@ -190,7 +145,6 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("bought successfully"));
     }
 
-    // ===== Bonus 3 =====
     @PutMapping("/student-buy/{userId}/{productId}/{merchantId}")
     public ResponseEntity<?> studentBuy(@PathVariable String userId, @PathVariable String productId, @PathVariable String merchantId) {
         int result = userService.studentBuy(userId, productId, merchantId);
@@ -210,11 +164,29 @@ public class UserController {
             return ResponseEntity.status(400).body(new ApiResponse("product is out of stock"));
         }
         if (result == 6) {
-            return ResponseEntity.status(400).body(new ApiResponse("student discount is only for emails that end with .edu.sa"));
+            return ResponseEntity.status(400).body(new ApiResponse("discount is only for students"));
         }
         if (result == 7) {
             return ResponseEntity.status(400).body(new ApiResponse("not enough balance"));
         }
         return ResponseEntity.status(200).body(new ApiResponse("bought with 10% student discount"));
+    }
+
+    @PutMapping("/promote/{adminId}/{userId}")
+    public ResponseEntity<?> promoteUser(@PathVariable String adminId, @PathVariable String userId) {
+        int result = userService.promoteUser(adminId, userId);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
+        }
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("only admin can promote users"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("user not found"));
+        }
+        if (result == 4) {
+            return ResponseEntity.status(400).body(new ApiResponse("user is already admin"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("user promoted to admin"));
     }
 }

@@ -14,7 +14,6 @@ public class CategoryService {
         return categories;
     }
 
-    // false -> id already exists
     public boolean addCategory(Category category) {
         if (getCategoryById(category.getId()) != null) {
             return false;
@@ -43,7 +42,6 @@ public class CategoryService {
         return false;
     }
 
-    // used by ProductService to check that the category exists
     public Category getCategoryById(String id) {
         for (Category category : categories) {
             if (category.getId().equalsIgnoreCase(id)) {

@@ -22,7 +22,6 @@ public class UserService {
         return users;
     }
 
-    // false -> id already exists
     public boolean addUser(User user) {
         if (getUserById(user.getId()) != null) {
             return false;
@@ -60,9 +59,6 @@ public class UserService {
         return null;
     }
 
-    // ===== Endpoint 12: user buys one piece of a product from a merchant =====
-    // 0 -> bought | 1 -> user not found | 2 -> product not found | 3 -> merchant not found
-    // 4 -> merchant does not sell this product | 5 -> out of stock | 6 -> not enough balance
     public int buyProduct(String userId, String productId, String merchantId) {
         User user = getUserById(userId);
         if (user == null) {
@@ -90,7 +86,6 @@ public class UserService {
         return 0;
     }
 
-    // ===== Extra 1: products the user can afford with his balance | null -> user not found =====
     public ArrayList<Product> getAffordableProducts(String userId) {
         User user = getUserById(userId);
         if (user == null) {
@@ -105,52 +100,6 @@ public class UserService {
         return result;
     }
 
-    // ===== Extra 2: send part of my balance to another user =====
-    // 0 -> sent | 1 -> sender not found | 2 -> receiver not found | 3 -> same user | 4 -> not enough balance
-    public int giftBalance(String fromUserId, String toUserId, Double amount) {
-        User from = getUserById(fromUserId);
-        if (from == null) {
-            return 1;
-        }
-        User to = getUserById(toUserId);
-        if (to == null) {
-            return 2;
-        }
-        if (fromUserId.equalsIgnoreCase(toUserId)) {
-            return 3;
-        }
-        if (from.getBalance() < amount) {
-            return 4;
-        }
-        from.setBalance(from.getBalance() - amount);
-        to.setBalance(to.getBalance() + amount);
-        return 0;
-    }
-
-    // ===== Extra 3: admin promotes a customer to admin =====
-    // 0 -> promoted | 1 -> admin not found | 2 -> not an admin | 3 -> user not found | 4 -> already admin
-    public int promoteUser(String adminId, String userId) {
-        User admin = getUserById(adminId);
-        if (admin == null) {
-            return 1;
-        }
-        if (!admin.getRole().equals("Admin")) {
-            return 2;
-        }
-        User user = getUserById(userId);
-        if (user == null) {
-            return 3;
-        }
-        if (user.getRole().equals("Admin")) {
-            return 4;
-        }
-        user.setRole("Admin");
-        return 0;
-    }
-
-    // ===== Extra 4: admin changes the price of a product based on its total stock in all merchants =====
-    // 1 -> admin not found | 2 -> not an admin | 3 -> product not found | 4 -> no merchant sells this product
-    // 5 -> price up 10% (total stock < 10) | 6 -> price down 10% (total stock > 50) | 7 -> no change
     public int smartPricing(String adminId, String productId) {
         User admin = getUserById(adminId);
         if (admin == null) {
@@ -185,9 +134,6 @@ public class UserService {
         return 7;
     }
 
-    // ===== Bonus 1: buy many pieces, 10% off the total when buying 5 or more =====
-    // 0 -> bought | 7 -> bought with 10% discount | 1 -> user not found | 2 -> product not found
-    // 3 -> merchant not found | 4 -> merchant does not sell this product | 5 -> not enough stock | 6 -> not enough balance
     public int buyQuantity(String userId, String productId, String merchantId, Integer quantity) {
         User user = getUserById(userId);
         if (user == null) {
@@ -223,9 +169,6 @@ public class UserService {
         return 0;
     }
 
-    // ===== Bonus 3: students (email ends with .edu.sa) buy with 10% off =====
-    // 0 -> bought | 1 -> user not found | 2 -> product not found | 3 -> merchant not found
-    // 4 -> merchant does not sell this product | 5 -> out of stock | 6 -> not a student email | 7 -> not enough balance
     public int studentBuy(String userId, String productId, String merchantId) {
         User user = getUserById(userId);
         if (user == null) {
@@ -254,6 +197,25 @@ public class UserService {
         }
         ms.setStock(ms.getStock() - 1);
         user.setBalance(user.getBalance() - price);
+        return 0;
+    }
+
+    public int promoteUser(String adminId, String userId) {
+        User admin = getUserById(adminId);
+        if (admin == null) {
+            return 1;
+        }
+        if (!admin.getRole().equals("Admin")) {
+            return 2;
+        }
+        User user = getUserById(userId);
+        if (user == null) {
+            return 3;
+        }
+        if (user.getRole().equals("Admin")) {
+            return 4;
+        }
+        user.setRole("Admin");
         return 0;
     }
 }
