@@ -14,26 +14,42 @@ public class CategoryService {
         return categories;
     }
 
-    public void addCategory (Category category) {
+    // false -> id already exists
+    public boolean addCategory(Category category) {
+        if (getCategoryById(category.getId()) != null) {
+            return false;
+        }
         categories.add(category);
+        return true;
     }
 
-    public boolean updatCategory (String id , Category category) {
-        for(int i = 0; i < categories.size(); i++){
-            if(categories.get(i).getId().equalsIgnoreCase(id)) {
-                categories.set(i , category);
+    public boolean updateCategory(String id, Category category) {
+        for (int i = 0; i < categories.size(); i++) {
+            if (categories.get(i).getId().equalsIgnoreCase(id)) {
+                categories.set(i, category);
                 return true;
             }
         }
         return false;
     }
-    public boolean deleteCategory (String id) {
+
+    public boolean deleteCategory(String id) {
         for (int i = 0; i < categories.size(); i++) {
-            if(categories.get(i).getId().equalsIgnoreCase(id)) {
+            if (categories.get(i).getId().equalsIgnoreCase(id)) {
                 categories.remove(i);
                 return true;
             }
         }
         return false;
+    }
+
+    // used by ProductService to check that the category exists
+    public Category getCategoryById(String id) {
+        for (Category category : categories) {
+            if (category.getId().equalsIgnoreCase(id)) {
+                return category;
+            }
+        }
+        return null;
     }
 }

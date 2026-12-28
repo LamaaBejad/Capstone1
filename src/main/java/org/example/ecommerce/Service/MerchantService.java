@@ -10,13 +10,17 @@ public class MerchantService {
 
     private final ArrayList<Merchant> merchants = new ArrayList<>();
 
-
     public ArrayList<Merchant> getMerchants() {
         return merchants;
     }
 
-    public void addMerchant(Merchant merchant) {
+    // false -> id already exists
+    public boolean addMerchant(Merchant merchant) {
+        if (getMerchantById(merchant.getId()) != null) {
+            return false;
+        }
         merchants.add(merchant);
+        return true;
     }
 
     public boolean updateMerchant(String id, Merchant merchant) {
@@ -37,5 +41,15 @@ public class MerchantService {
             }
         }
         return false;
+    }
+
+    // used by MerchantStockService and UserService to check that the merchant exists
+    public Merchant getMerchantById(String id) {
+        for (Merchant merchant : merchants) {
+            if (merchant.getId().equalsIgnoreCase(id)) {
+                return merchant;
+            }
+        }
+        return null;
     }
 }

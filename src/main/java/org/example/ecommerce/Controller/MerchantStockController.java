@@ -26,7 +26,16 @@ public class MerchantStockController {
         if (errors.hasErrors()) {
             return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        merchantStockService.addMerchantStock(merchantStock);
+        int result = merchantStockService.addMerchantStock(merchantStock);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
+        }
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant stock id already exists"));
+        }
         return ResponseEntity.status(200).body(new ApiResponse("merchant stock added"));
     }
 
@@ -35,11 +44,17 @@ public class MerchantStockController {
         if (errors.hasErrors()) {
             return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        boolean isUpdated = merchantStockService.updateMerchantStock(id, merchantStock);
-        if (isUpdated) {
-            return ResponseEntity.status(200).body(new ApiResponse("merchant stock updated"));
+        int result = merchantStockService.updateMerchantStock(id, merchantStock);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant stock not found"));
         }
-        return ResponseEntity.status(400).body(new ApiResponse("merchant stock not found"));
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("merchant stock updated"));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -49,5 +64,30 @@ public class MerchantStockController {
             return ResponseEntity.status(200).body(new ApiResponse("merchant stock deleted"));
         }
         return ResponseEntity.status(400).body(new ApiResponse("merchant stock not found"));
+    }
+
+    // ===== Endpoint 11 =====
+    @PutMapping("/add-stock/{productId}/{merchantId}/{amount}")
+    public ResponseEntity<?> addStock(@PathVariable String productId, @PathVariable String merchantId, @PathVariable Integer amount) {
+        if (amount <= 0) {
+            return ResponseEntity.status(400).body(new ApiResponse("amount must be more than 0"));
+        }
+        int result = merchantStockService.addStock(productId, merchantId, amount);
+        if (result == 1) {
+            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
+        }
+        if (result == 2) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
+        }
+        if (result == 3) {
+            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
+        }
+        return ResponseEntity.status(200).body(new ApiResponse("stock added"));
+    }
+
+    // ===== Bonus 2 =====
+    @GetMapping("/out-of-stock")
+    public ResponseEntity<?> getOutOfStockProducts() {
+        return ResponseEntity.status(200).body(merchantStockService.getOutOfStockProducts());
     }
 }

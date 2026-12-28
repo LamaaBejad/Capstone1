@@ -14,28 +14,31 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MerchantController {
 
-    private final MerchantService merchantservice;
+    private final MerchantService merchantService;
 
     @GetMapping("/get")
-    public ResponseEntity<?> getMerchants(){
-        return ResponseEntity.status(200).body(merchantservice.getMerchants());
+    public ResponseEntity<?> getMerchants() {
+        return ResponseEntity.status(200).body(merchantService.getMerchants());
     }
 
     @PostMapping("/add")
-    public ResponseEntity<?> addMerchant (@RequestBody @Valid Merchant merchant, Errors errors){
-        if(errors.hasErrors()){
+    public ResponseEntity<?> addMerchant(@RequestBody @Valid Merchant merchant, Errors errors) {
+        if (errors.hasErrors()) {
             return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        merchantservice.addMerchant(merchant);
+        boolean isAdded = merchantService.addMerchant(merchant);
+        if (!isAdded) {
+            return ResponseEntity.status(400).body(new ApiResponse("merchant id already exists"));
+        }
         return ResponseEntity.status(200).body(new ApiResponse("merchant added"));
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<?> updateMerchant(@PathVariable String id, @RequestBody @Valid Merchant merchant, Errors errors) {
-        if(errors.hasErrors()){
+        if (errors.hasErrors()) {
             return ResponseEntity.status(400).body(new ApiResponse(errors.getFieldError().getDefaultMessage()));
         }
-        boolean isUpdated = merchantservice.updateMerchant(id,merchant);
+        boolean isUpdated = merchantService.updateMerchant(id, merchant);
         if (isUpdated) {
             return ResponseEntity.status(200).body(new ApiResponse("merchant updated"));
         }
@@ -43,12 +46,11 @@ public class MerchantController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteMerchant (@PathVariable String id) {
-        boolean isDeleted = merchantservice.deleteMerchant(id);
-        if(isDeleted) {
+    public ResponseEntity<?> deleteMerchant(@PathVariable String id) {
+        boolean isDeleted = merchantService.deleteMerchant(id);
+        if (isDeleted) {
             return ResponseEntity.status(200).body(new ApiResponse("merchant deleted"));
         }
         return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
     }
-
 }

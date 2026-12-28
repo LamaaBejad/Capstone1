@@ -15,7 +15,7 @@ public class User {
 
     @NotEmpty(message = "username must not be empty")
     @Size(min = 6, message = "username must be more than 5 characters")
-    private String userName;
+    private String username;
 
     @NotEmpty(message = "password must not be empty")
     @Size(min = 7, message = "password must be more than 6 characters")
