@@ -2,6 +2,7 @@ package org.example.ecommerce.Service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.ecommerce.Model.MerchantStock;
+import org.example.ecommerce.Model.Product;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -72,17 +73,43 @@ public class MerchantStockService {
     }
 
     public int addStock(String productId, String merchantId, Integer amount) {
-        if (productService.getProductById(productId) == null) {
+        if (amount <= 0) {
             return 1;
         }
+        if (productService.getProductById(productId) == null) {
+            return 2;
+        }
         if (merchantService.getMerchantById(merchantId) == null) {
+            return 3;
+        }
+        MerchantStock ms = getStock(productId, merchantId);
+        if (ms == null) {
+            return 4;
+        }
+        ms.setStock(ms.getStock() + amount);
+        return 0;
+    }
+
+    public int smartPricing(String merchantId, String productId) {
+        if (merchantService.getMerchantById(merchantId) == null) {
+            return 1;
+        }
+        Product product = productService.getProductById(productId);
+        if (product == null) {
             return 2;
         }
         MerchantStock ms = getStock(productId, merchantId);
         if (ms == null) {
             return 3;
         }
-        ms.setStock(ms.getStock() + amount);
-        return 0;
+        if (ms.getStock() < 10) {
+            product.setPrice(product.getPrice() * 1.10);
+            return 4;
+        }
+        if (ms.getStock() > 50) {
+            product.setPrice(product.getPrice() * 0.90);
+            return 5;
+        }
+        return 6;
     }
 }

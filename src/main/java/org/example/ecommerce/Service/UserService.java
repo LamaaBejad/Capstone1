@@ -7,6 +7,7 @@ import org.example.ecommerce.Model.User;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +18,7 @@ public class UserService {
     private final MerchantStockService merchantStockService;
 
     private final ArrayList<User> users = new ArrayList<>();
+    private final HashMap<String, Integer> soldCount = new HashMap<>();
 
     public ArrayList<User> getUsers() {
         return users;
@@ -83,6 +85,7 @@ public class UserService {
         }
         ms.setStock(ms.getStock() - 1);
         user.setBalance(user.getBalance() - product.getPrice());
+        soldCount.put(product.getId(), soldCount.getOrDefault(product.getId(), 0) + 1);
         return 0;
     }
 
@@ -100,58 +103,27 @@ public class UserService {
         return result;
     }
 
-    public int smartPricing(String adminId, String productId) {
-        User admin = getUserById(adminId);
-        if (admin == null) {
+    public int buyQuantity(String userId, String productId, String merchantId, Integer quantity) {
+        if (quantity <= 0) {
             return 1;
         }
-        if (!admin.getRole().equals("Admin")) {
-            return 2;
-        }
-        Product product = productService.getProductById(productId);
-        if (product == null) {
-            return 3;
-        }
-        int totalStock = 0;
-        boolean isSold = false;
-        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
-            if (ms.getProductId().equalsIgnoreCase(productId)) {
-                totalStock += ms.getStock();
-                isSold = true;
-            }
-        }
-        if (!isSold) {
-            return 4;
-        }
-        if (totalStock < 10) {
-            product.setPrice(product.getPrice() * 1.10);
-            return 5;
-        }
-        if (totalStock > 50) {
-            product.setPrice(product.getPrice() * 0.90);
-            return 6;
-        }
-        return 7;
-    }
-
-    public int buyQuantity(String userId, String productId, String merchantId, Integer quantity) {
         User user = getUserById(userId);
         if (user == null) {
-            return 1;
+            return 2;
         }
         Product product = productService.getProductById(productId);
         if (product == null) {
-            return 2;
+            return 3;
         }
         if (merchantService.getMerchantById(merchantId) == null) {
-            return 3;
+            return 4;
         }
         MerchantStock ms = merchantStockService.getStock(productId, merchantId);
         if (ms == null) {
-            return 4;
+            return 5;
         }
         if (ms.getStock() < quantity) {
-            return 5;
+            return 6;
         }
         double total = product.getPrice() * quantity;
         boolean hasDiscount = quantity >= 5;
@@ -159,66 +131,25 @@ public class UserService {
             total = total * 0.90;
         }
         if (user.getBalance() < total) {
-            return 6;
+            return 7;
         }
         ms.setStock(ms.getStock() - quantity);
         user.setBalance(user.getBalance() - total);
+        soldCount.put(product.getId(), soldCount.getOrDefault(product.getId(), 0) + quantity);
         if (hasDiscount) {
-            return 7;
+            return 8;
         }
         return 0;
     }
 
-    public int getTotalStock(String productId) {
-        int total = 0;
-        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
-            if (ms.getProductId().equalsIgnoreCase(productId)) {
-                total += ms.getStock();
-            }
-        }
-        return total;
-    }
-
-    public int limitedBuy(String userId, String productId, String merchantId, Integer quantity) {
-        User user = getUserById(userId);
-        if (user == null) {
-            return 1;
-        }
-        Product product = productService.getProductById(productId);
-        if (product == null) {
-            return 2;
-        }
+    public int checkTargetCustomers(String merchantId, String productId) {
         if (merchantService.getMerchantById(merchantId) == null) {
-            return 3;
-        }
-        MerchantStock ms = merchantStockService.getStock(productId, merchantId);
-        if (ms == null) {
-            return 4;
-        }
-        if (getTotalStock(productId) < 10 && quantity > 2) {
-            return 5;
-        }
-        if (ms.getStock() < quantity) {
-            return 6;
-        }
-        double total = product.getPrice() * quantity;
-        if (user.getBalance() < total) {
-            return 7;
-        }
-        ms.setStock(ms.getStock() - quantity);
-        user.setBalance(user.getBalance() - total);
-        return 0;
-    }
-
-    public int checkTargetCustomers(String adminId, String productId) {
-        User admin = getUserById(adminId);
-        if (admin == null) {
             return 1;
-        }
-        if (!admin.getRole().equals("Admin")) {
-            return 2;
         }
         if (productService.getProductById(productId) == null) {
+            return 2;
+        }
+        if (merchantStockService.getStock(productId, merchantId) == null) {
             return 3;
         }
         return 0;
@@ -235,17 +166,11 @@ public class UserService {
         return result;
     }
 
-    public int countMerchants(String productId) {
-        int count = 0;
-        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
-            if (ms.getProductId().equalsIgnoreCase(productId) && ms.getStock() > 0) {
-                count++;
-            }
-        }
-        return count;
+    public int getSoldCount(String productId) {
+        return soldCount.getOrDefault(productId, 0);
     }
 
-    public int checkMostCompetitive(String adminId) {
+    public int checkBestSelling(String adminId) {
         User admin = getUserById(adminId);
         if (admin == null) {
             return 1;
@@ -253,22 +178,27 @@ public class UserService {
         if (!admin.getRole().equals("Admin")) {
             return 2;
         }
-        if (getMostCompetitiveProduct() == null) {
+        if (getBestSellingProduct() == null) {
             return 3;
         }
         return 0;
     }
 
-    public Product getMostCompetitiveProduct() {
+    public Product getBestSellingProduct() {
         Product best = null;
         int max = 0;
         for (Product product : productService.getProducts()) {
-            int count = countMerchants(product.getId());
-            if (count > max) {
-                max = count;
+            int sold = getSoldCount(product.getId());
+            if (sold > max) {
+                max = sold;
                 best = product;
             }
         }
         return best;
+    }
+
+    public String getBestSellingReport() {
+        Product product = getBestSellingProduct();
+        return product.getName() + " is the best selling product: " + getSoldCount(product.getId()) + " pieces sold";
     }
 }
