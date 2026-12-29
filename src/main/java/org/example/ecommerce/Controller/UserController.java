@@ -90,109 +90,55 @@ public class UserController {
         return ResponseEntity.status(200).body(result);
     }
 
-    @PutMapping("/smart-pricing/{adminId}/{productId}")
-    public ResponseEntity<?> smartPricing(@PathVariable String adminId, @PathVariable String productId) {
-        int result = userService.smartPricing(adminId, productId);
-        if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
-        }
-        if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("only admin can change prices"));
-        }
-        if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
-        }
-        if (result == 4) {
-            return ResponseEntity.status(400).body(new ApiResponse("no merchant sells this product"));
-        }
-        if (result == 5) {
-            return ResponseEntity.status(200).body(new ApiResponse("low stock: price increased by 10%"));
-        }
-        if (result == 6) {
-            return ResponseEntity.status(200).body(new ApiResponse("high stock: price decreased by 10%"));
-        }
-        return ResponseEntity.status(200).body(new ApiResponse("normal stock: price did not change"));
-    }
-
     @PutMapping("/buy-quantity/{userId}/{productId}/{merchantId}/{quantity}")
     public ResponseEntity<?> buyQuantity(@PathVariable String userId, @PathVariable String productId,
                                          @PathVariable String merchantId, @PathVariable Integer quantity) {
-        if (quantity <= 0) {
-            return ResponseEntity.status(400).body(new ApiResponse("quantity must be more than 0"));
-        }
         int result = userService.buyQuantity(userId, productId, merchantId, quantity);
         if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("user not found"));
+            return ResponseEntity.status(400).body(new ApiResponse("quantity must be more than 0"));
         }
         if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
+            return ResponseEntity.status(400).body(new ApiResponse("user not found"));
         }
         if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
+            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
         }
         if (result == 4) {
-            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
+            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
         }
         if (result == 5) {
-            return ResponseEntity.status(400).body(new ApiResponse("not enough stock"));
+            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
         }
         if (result == 6) {
-            return ResponseEntity.status(400).body(new ApiResponse("not enough balance"));
+            return ResponseEntity.status(400).body(new ApiResponse("not enough stock"));
         }
         if (result == 7) {
+            return ResponseEntity.status(400).body(new ApiResponse("not enough balance"));
+        }
+        if (result == 8) {
             return ResponseEntity.status(200).body(new ApiResponse("bought with 10% quantity discount"));
         }
         return ResponseEntity.status(200).body(new ApiResponse("bought successfully"));
     }
 
-    @PutMapping("/limited-buy/{userId}/{productId}/{merchantId}/{quantity}")
-    public ResponseEntity<?> limitedBuy(@PathVariable String userId, @PathVariable String productId, @PathVariable String merchantId, @PathVariable Integer quantity) {
-        if (quantity <= 0) {
-            return ResponseEntity.status(400).body(new ApiResponse("quantity must be more than 0"));
-        }
-        int result = userService.limitedBuy(userId, productId, merchantId, quantity);
+    @GetMapping("/target-customers/{merchantId}/{productId}")
+    public ResponseEntity<?> getTargetCustomers(@PathVariable String merchantId, @PathVariable String productId) {
+        int result = userService.checkTargetCustomers(merchantId, productId);
         if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("user not found"));
-        }
-        if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
-        }
-        if (result == 3) {
             return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
         }
-        if (result == 4) {
-            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
-        }
-        if (result == 5) {
-            return ResponseEntity.status(400).body(new ApiResponse("product is running low, you can buy 2 pieces only"));
-        }
-        if (result == 6) {
-            return ResponseEntity.status(400).body(new ApiResponse("not enough stock"));
-        }
-        if (result == 7) {
-            return ResponseEntity.status(400).body(new ApiResponse("not enough balance"));
-        }
-        return ResponseEntity.status(200).body(new ApiResponse("bought successfully"));
-    }
-
-    @GetMapping("/target-customers/{adminId}/{productId}")
-    public ResponseEntity<?> getTargetCustomers(@PathVariable String adminId, @PathVariable String productId) {
-        int result = userService.checkTargetCustomers(adminId, productId);
-        if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
-        }
         if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("only admin can see target customers"));
+            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
         }
         if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("product not found"));
+            return ResponseEntity.status(400).body(new ApiResponse("this merchant does not sell this product"));
         }
         return ResponseEntity.status(200).body(userService.getTargetCustomers(productId));
     }
 
-    @GetMapping("/most-competitive/{adminId}")
-    public ResponseEntity<?> getMostCompetitiveProduct(@PathVariable String adminId) {
-        int result = userService.checkMostCompetitive(adminId);
+    @GetMapping("/best-selling/{adminId}")
+    public ResponseEntity<?> getBestSellingProduct(@PathVariable String adminId) {
+        int result = userService.checkBestSelling(adminId);
         if (result == 1) {
             return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
         }
@@ -200,9 +146,8 @@ public class UserController {
             return ResponseEntity.status(400).body(new ApiResponse("only admin can see this report"));
         }
         if (result == 3) {
-            return ResponseEntity.status(400).body(new ApiResponse("no product is sold by any merchant"));
+            return ResponseEntity.status(400).body(new ApiResponse("no product has been sold yet"));
         }
-        Product product = userService.getMostCompetitiveProduct();
-        return ResponseEntity.status(200).body(new ApiResponse(product.getName() + " is sold by " + userService.countMerchants(product.getId()) + " merchants"));
+        return ResponseEntity.status(200).body(new ApiResponse(userService.getBestSellingReport()));
     }
 }
