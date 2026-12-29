@@ -136,18 +136,15 @@ public class UserController {
         return ResponseEntity.status(200).body(userService.getTargetCustomers(productId));
     }
 
-    @GetMapping("/best-selling/{adminId}")
-    public ResponseEntity<?> getBestSellingProduct(@PathVariable String adminId) {
-        int result = userService.checkBestSelling(adminId);
+    @GetMapping("/best-selling/{merchantId}")
+    public ResponseEntity<?> getBestSellingProduct(@PathVariable String merchantId) {
+        int result = userService.checkBestSelling(merchantId);
         if (result == 1) {
-            return ResponseEntity.status(400).body(new ApiResponse("admin not found"));
+            return ResponseEntity.status(400).body(new ApiResponse("merchant not found"));
         }
         if (result == 2) {
-            return ResponseEntity.status(400).body(new ApiResponse("only admin can see this report"));
-        }
-        if (result == 3) {
             return ResponseEntity.status(400).body(new ApiResponse("no product has been sold yet"));
         }
-        return ResponseEntity.status(200).body(new ApiResponse(userService.getBestSellingReport()));
+        return ResponseEntity.status(200).body(new ApiResponse(userService.getBestSellingReport(merchantId)));
     }
 }

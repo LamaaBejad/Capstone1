@@ -85,7 +85,8 @@ public class UserService {
         }
         ms.setStock(ms.getStock() - 1);
         user.setBalance(user.getBalance() - product.getPrice());
-        soldCount.put(product.getId(), soldCount.getOrDefault(product.getId(), 0) + 1);
+        String key = ms.getMerchantId() + "-" + product.getId();
+        soldCount.put(key, soldCount.getOrDefault(key, 0) + 1);
         return 0;
     }
 
@@ -135,7 +136,8 @@ public class UserService {
         }
         ms.setStock(ms.getStock() - quantity);
         user.setBalance(user.getBalance() - total);
-        soldCount.put(product.getId(), soldCount.getOrDefault(product.getId(), 0) + quantity);
+        String key = ms.getMerchantId() + "-" + product.getId();
+        soldCount.put(key, soldCount.getOrDefault(key, 0) + quantity);
         if (hasDiscount) {
             return 8;
         }
@@ -166,39 +168,38 @@ public class UserService {
         return result;
     }
 
-    public int getSoldCount(String productId) {
-        return soldCount.getOrDefault(productId, 0);
+    public int getSoldCount(String merchantId, String productId) {
+        return soldCount.getOrDefault(merchantId + "-" + productId, 0);
     }
 
-    public int checkBestSelling(String adminId) {
-        User admin = getUserById(adminId);
-        if (admin == null) {
+    public int checkBestSelling(String merchantId) {
+        if (merchantService.getMerchantById(merchantId) == null) {
             return 1;
         }
-        if (!admin.getRole().equals("Admin")) {
+        if (getBestSellingStock(merchantId) == null) {
             return 2;
-        }
-        if (getBestSellingProduct() == null) {
-            return 3;
         }
         return 0;
     }
 
-    public Product getBestSellingProduct() {
-        Product best = null;
+    public MerchantStock getBestSellingStock(String merchantId) {
+        MerchantStock best = null;
         int max = 0;
-        for (Product product : productService.getProducts()) {
-            int sold = getSoldCount(product.getId());
-            if (sold > max) {
-                max = sold;
-                best = product;
+        for (MerchantStock ms : merchantStockService.getMerchantStocks()) {
+            if (ms.getMerchantId().equalsIgnoreCase(merchantId)) {
+                int sold = getSoldCount(ms.getMerchantId(), ms.getProductId());
+                if (sold > max) {
+                    max = sold;
+                    best = ms;
+                }
             }
         }
         return best;
     }
 
-    public String getBestSellingReport() {
-        Product product = getBestSellingProduct();
-        return product.getName() + " is the best selling product: " + getSoldCount(product.getId()) + " pieces sold";
+    public String getBestSellingReport(String merchantId) {
+        MerchantStock best = getBestSellingStock(merchantId);
+        Product product = productService.getProductById(best.getProductId());
+        return product.getName() + " is your best selling product: " + getSoldCount(best.getMerchantId(), best.getProductId()) + " pieces sold";
     }
 }
