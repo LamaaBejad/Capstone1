@@ -102,11 +102,17 @@ public class MerchantStockService {
         if (ms == null) {
             return 3;
         }
-        if (ms.getStock() < 10) {
+        int totalStock = 0;
+        for (MerchantStock stock : merchantStocks) {
+            if (stock.getProductId().equalsIgnoreCase(productId)) {
+                totalStock += stock.getStock();
+            }
+        }
+        if (totalStock < 10) {
             product.setPrice(product.getPrice() * 1.10);
             return 4;
         }
-        if (ms.getStock() > 50) {
+        if (totalStock > 50) {
             product.setPrice(product.getPrice() * 0.90);
             return 5;
         }
